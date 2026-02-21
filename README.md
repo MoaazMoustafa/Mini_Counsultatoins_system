@@ -1,6 +1,6 @@
 # Mini Consultation Management System
 
-A Django + Django REST Framework backend for managing patients, consultations, and AI-powered consultation summaries.
+A full-stack application for managing patients, consultations, and AI-powered consultation summaries built with Django REST Framework and React.
 
 ## Features
 
@@ -10,16 +10,24 @@ A Django + Django REST Framework backend for managing patients, consultations, a
 - Token-based authentication (register + login)
 - Swagger/OpenAPI documentation
 - Pagination on all list endpoints
+- React frontend with Bootstrap UI
 - Unit tests with full coverage of models, serializers, and API endpoints
 
 ## Tech Stack
 
+**Backend:**
 - Python 3.10+
 - Django 4.2
 - Django REST Framework
-- django-filter
+- django-filter, django-cors-headers
 - drf-spectacular (Swagger docs)
 - OpenAI Python SDK
+
+**Frontend:**
+- React 19 (Vite)
+- React Router
+- Axios
+- React Bootstrap
 
 ## Project Structure
 
@@ -30,6 +38,14 @@ Docspert/
 │   ├── user/            # User registration & token auth
 │   ├── patient/         # Patient model & API
 │   └── consultation/    # Consultation model, API & AI service
+├── frontend/            # React + Vite frontend
+│   ├── src/
+│   │   ├── api/         # Axios client
+│   │   ├── components/  # Reusable UI components
+│   │   ├── context/     # Auth context provider
+│   │   └── pages/       # Route pages
+│   ├── Dockerfile
+│   └── vite.config.js
 ├── manage.py
 ├── requirements.txt
 ├── Dockerfile
@@ -52,51 +68,43 @@ cp .env.example .env
 docker compose up --build
 ```
 
-The API will be available at `http://localhost:8000/api/`. Migrations run automatically on startup.
+- Backend API: `http://localhost:8000/api/`
+- Frontend: `http://localhost:5173/`
+- Swagger docs: `http://localhost:8000/api/docs/`
+
+Migrations run automatically on backend startup.
 
 ### Option B: Local development
 
-#### 1. Clone & create virtual environment
+#### Backend
 
 ```bash
 git clone <repository-url>
 cd Docspert
 python3 -m venv venv
 source venv/bin/activate
-```
-
-#### 2. Install dependencies
-
-```bash
 pip install -r requirements.txt
-```
-
-#### 3. Configure environment variables
-
-```bash
 cp .env.example .env
 # Edit .env and set your SECRET_KEY and optionally OPENAI_API_KEY
-```
-
-#### 4. Run migrations
-
-```bash
 python3 manage.py migrate
-```
-
-#### 5. Create a superuser (optional, for admin panel)
-
-```bash
-python3 manage.py createsuperuser
-```
-
-#### 6. Run the development server
-
-```bash
 python3 manage.py runserver
 ```
 
 The API will be available at `http://localhost:8000/api/`.
+
+#### Frontend
+
+In a separate terminal:
+
+```bash
+cd frontend
+npm install
+npm run dev
+```
+
+The frontend will be available at `http://localhost:5173/`.
+
+The Vite dev server proxies `/api` requests to the Django backend at `http://localhost:8000`, so both must be running simultaneously.
 
 ## API Endpoints
 
@@ -111,6 +119,8 @@ The API will be available at `http://localhost:8000/api/`.
 | POST   | `/api/users/`                                  | Register a new user       |
 | POST   | `/api/auth/login/`                             | Login (get auth token)    |
 
+All patient and consultation endpoints require authentication (`Authorization: Token <token>` header).
+
 ## API Documentation (Swagger)
 
 Visit `http://localhost:8000/api/docs/` for interactive Swagger UI documentation.
@@ -120,6 +130,14 @@ Visit `http://localhost:8000/api/docs/` for interactive Swagger UI documentation
 ```bash
 python3 manage.py test apps --verbosity=2
 ```
+
+## Frontend Usage
+
+1. **Register** a new account at `/register`
+2. **Login** at `/login` to receive an auth token (stored automatically)
+3. **Patients page** (`/patients`): view patient list and create new patients
+4. **Consultations page** (`/consultations`): view consultations (filterable by patient), create new ones, and click any row to open the detail modal
+5. **Generate AI Summary**: in the consultation detail modal, click "Generate AI Summary" to produce and display the summary
 
 ## AI Summary Integration
 
@@ -132,7 +150,8 @@ The system supports two modes for generating consultation summaries:
 
 - The built-in Django `User` model is used for authentication (no custom user model).
 - SQLite is used as the default database for simplicity; switch to PostgreSQL for production.
-- Token authentication is provided via DRF's `authtoken` app. Endpoints are not permission-restricted by default for ease of testing.
+- Token authentication is provided via DRF's `authtoken` app.
+- Patient and consultation endpoints require authentication (`IsAuthenticated`).
 - AI summary generation falls back to a mock response when no OpenAI API key is configured.
 - Only `GET` and `POST` methods are exposed on patient and consultation endpoints (no PUT/PATCH/DELETE) as per the requirements.
 - Consultations are ordered by most recent first (`-created_at`).

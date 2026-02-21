@@ -21,6 +21,7 @@ INSTALLED_APPS = [
     "rest_framework.authtoken",
     "django_filters",
     "drf_spectacular",
+    "corsheaders",
     "apps.user",
     "apps.patient",
     "apps.consultation",
@@ -29,6 +30,7 @@ INSTALLED_APPS = [
 MIDDLEWARE = [
     "django.middleware.security.SecurityMiddleware",
     "django.contrib.sessions.middleware.SessionMiddleware",
+    "corsheaders.middleware.CorsMiddleware",
     "django.middleware.common.CommonMiddleware",
     "django.middleware.csrf.CsrfViewMiddleware",
     "django.contrib.auth.middleware.AuthenticationMiddleware",
@@ -100,3 +102,8 @@ SPECTACULAR_SETTINGS = {
 }
 
 OPENAI_API_KEY = config("OPENAI_API_KEY", default="")
+
+# --- CORS ---
+CORS_ALLOWED_ORIGINS = [
+    "http://localhost:5173",
+]
